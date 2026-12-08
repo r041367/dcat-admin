@@ -16,7 +16,8 @@ class Like extends AbstractFilter
     {
         $value = Arr::get($inputs, $this->column);
 
-        if ($value === null) {
+        // Ignore arrays (e.g. a tampered `column[]=x` query string) instead of failing with "Array to string conversion".
+        if ($value === null || ! is_scalar($value)) {
             return;
         }
 

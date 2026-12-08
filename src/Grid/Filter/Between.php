@@ -83,10 +83,17 @@ class Between extends AbstractFilter
             return;
         }
 
-        $this->value = Arr::get($inputs, $this->column);
+        $range = Arr::get($inputs, $this->column);
+
+        // A range must be ['start' => ..., 'end' => ...] with scalar bounds; ignore anything else from a tampered query string.
+        if (! is_array($range)) {
+            return;
+        }
+
+        $this->value = $range;
 
         $value = array_filter($this->value, function ($val) {
-            return $val !== '';
+            return $val !== '' && is_scalar($val);
         });
 
         if ($this->timestamp) {
