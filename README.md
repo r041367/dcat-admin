@@ -62,14 +62,28 @@
 
 ### 环境
  - PHP >= 7.1.0
- - Laravel 5.5.0 ~ 9.*
+ - Laravel 5.5.0 ~ 13.*（Laravel 13 需要 PHP 8.3 或更新版本）
  - Fileinfo PHP Extension
+
+Laravel 13 默认限制缓存反序列化的类。如果启用了后台菜单缓存，请在应用的 `config/cache.php` 中将以下类加入 `serializable_classes`，并保留应用已有的允许列表。
+
+```php
+'serializable_classes' => [
+    \Illuminate\Database\Eloquent\Collection::class,
+    \Dcat\Admin\Models\Menu::class,
+    \Dcat\Admin\Models\Role::class,
+    \Dcat\Admin\Models\Permission::class,
+    \Illuminate\Database\Eloquent\Relations\Pivot::class,
+],
+```
+
+如果配置了自定义菜单、角色或权限模型，请将实际使用的类加入允许列表。更新配置后，运行 `php artisan admin:menu-cache` 重建菜单缓存。
 
 ### 安装
 
 首先需要安装`laravel`框架，如已安装可以跳过此步骤。如果您是第一次使用`laravel`，请务必先阅读文档 [安装 《Laravel中文文档》](https://learnku.com/docs/laravel/8.x/installation/9354) ！
 ```bash
-composer create-project --prefer-dist laravel/laravel 项目名称 9.*
+composer create-project --prefer-dist laravel/laravel 项目名称 "^13.0"
 # 或
 composer create-project --prefer-dist laravel/laravel 项目名称
 ```

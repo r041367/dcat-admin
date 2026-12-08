@@ -1,6 +1,7 @@
 @if(Session::has('dcat-admin-toastr'))
     @php
         $toastr  = Session::get('dcat-admin-toastr');
+        $toastr  = is_array($toastr) ? new \Illuminate\Support\MessageBag($toastr) : $toastr;
         $type    = $toastr->get('type')[0] ?? 'success';
         $message = $toastr->get('message')[0] ?? '';
         $options = admin_javascript_json($toastr->get('options', []));
