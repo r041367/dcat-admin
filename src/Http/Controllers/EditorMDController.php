@@ -13,6 +13,7 @@ class EditorMDController
     public function upload(Request $request)
     {
         Helper::verifyUploadTarget($request);
+        Helper::validateUploadedImage($request, 'editormd-image-file');
 
         $file = $request->file('editormd-image-file');
         $dir = trim($request->get('dir'), '/');

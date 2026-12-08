@@ -174,6 +174,21 @@ class Helper
     }
 
     /**
+     * 编辑器上传只接受图片：内容与原始扩展名都必须是常见图片格式（不含 svg）.
+     * 文件以原始扩展名保存，只检查内容的话，png 内容配 .html 扩展名仍会被浏览器当网页执行.
+     *
+     * @param  Request  $request
+     * @param  string  $key
+     * @return void
+     */
+    public static function validateUploadedImage(Request $request, string $key): void
+    {
+        $request->validate([
+            $key => ['required', 'file', 'mimes:jpg,jpeg,png,gif,webp', 'extensions:jpg,jpeg,png,gif,webp'],
+        ]);
+    }
+
+    /**
      * 校验上传请求的 disk、dir 是否与签名相符，不符则 403.
      *
      * @param  Request  $request
