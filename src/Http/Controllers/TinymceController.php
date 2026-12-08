@@ -13,6 +13,7 @@ class TinymceController
     public function upload(Request $request)
     {
         Helper::verifyUploadTarget($request);
+        Helper::validateUploadedImage($request, 'file');
 
         $file = $request->file('file');
         $dir = trim($request->get('dir'), '/');
