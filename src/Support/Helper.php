@@ -161,6 +161,34 @@ class Helper
     }
 
     /**
+     * 编辑器图片上传的 disk、dir 由表单字段决定并随上传网址送出，
+     * 以 app key 签名，避免请求端改成其他 disk 或目录.
+     *
+     * @param  string|null  $disk
+     * @param  string|null  $dir
+     * @return string
+     */
+    public static function uploadTargetSignature(?string $disk, ?string $dir): string
+    {
+        return hash_hmac('sha256', (string) $disk."\n".(string) $dir, (string) config('app.key'));
+    }
+
+    /**
+     * 校验上传请求的 disk、dir 是否与签名相符，不符则 403.
+     *
+     * @param  Request  $request
+     * @return void
+     */
+    public static function verifyUploadTarget(Request $request): void
+    {
+        $expected = static::uploadTargetSignature($request->get('disk'), $request->get('dir'));
+
+        if (! hash_equals($expected, (string) $request->get('_upload_sign'))) {
+            abort(403);
+        }
+    }
+
+    /**
      * @param  string  $url
      * @param  array  $query
      * @return string

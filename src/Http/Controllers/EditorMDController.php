@@ -2,6 +2,7 @@
 
 namespace Dcat\Admin\Http\Controllers;
 
+use Dcat\Admin\Support\Helper;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,8 @@ class EditorMDController
 {
     public function upload(Request $request)
     {
+        Helper::verifyUploadTarget($request);
+
         $file = $request->file('editormd-image-file');
         $dir = trim($request->get('dir'), '/');
         $disk = $this->disk();

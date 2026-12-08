@@ -136,6 +136,7 @@ class Editor extends Field
                 '_token' => csrf_token(),
                 'disk'   => $this->disk,
                 'dir'    => $this->imageUploadDirectory,
+                '_upload_sign' => Helper::uploadTargetSignature($this->disk, $this->imageUploadDirectory),
             ]
         );
     }
