@@ -102,6 +102,13 @@ class Model
     protected $sortName = '_sort';
 
     /**
+     * Columns declared sortable by the grid definition, keyed by column name, valued by cast.
+     *
+     * @var array<string, string|null>
+     */
+    protected $sortableColumns = [];
+
+    /**
      * @var bool
      */
     protected $simple = false;
@@ -589,11 +596,37 @@ class Model
             $this->sort = $this->request->get($this->getSortName());
         }
 
-        if (empty($this->sort['column']) || empty($this->sort['type'])) {
+        if (! is_array($this->sort) || empty($this->sort['column']) || empty($this->sort['type'])) {
             return [null, null, null];
         }
 
-        return [$this->sort['column'], $this->sort['type'], $this->sort['cast'] ?? null];
+        $column = $this->sort['column'];
+        $type = is_string($this->sort['type']) ? strtolower($this->sort['type']) : null;
+
+        // Only columns declared via sortable() may be sorted, and the cast always comes
+        // from that declaration: request values end up in raw ORDER BY clauses.
+        if (! is_string($column)
+            || ! array_key_exists($column, $this->sortableColumns)
+            || ! in_array($type, ['asc', 'desc'], true)
+        ) {
+            return [null, null, null];
+        }
+
+        return [$column, $type, $this->sortableColumns[$column]];
+    }
+
+    /**
+     * Allow sorting the grid by the given column.
+     *
+     * @param  string  $column
+     * @param  string|null  $cast
+     * @return $this
+     */
+    public function addSortableColumn($column, $cast = null)
+    {
+        $this->sortableColumns[$column] = $cast;
+
+        return $this;
     }
 
     /**
