@@ -161,8 +161,9 @@ JS
             return $id;
         }
 
-        $label = $row->name ?: $row->title;
+        // Read with ?? so models without these attributes do not throw under Model::preventAccessingMissingAttributes()
+        $label = ($row->name ?? null) ?: ($row->title ?? null);
 
-        return $label ?: ($row->username ?: $id);
+        return $label ?: (($row->username ?? null) ?: $id);
     }
 }
