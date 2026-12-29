@@ -30,8 +30,8 @@ class WebUploader
         $request = $this->prepareRequest($request ?: request());
 
         $this->_id = $request->get('_id');
-        $this->chunk = $request->get('chunk');
-        $this->chunks = $request->get('chunks');
+        $this->chunk = (int) $request->get('chunk');
+        $this->chunks = (int) $request->get('chunks');
         $this->upload_column = $request->get('upload_column');
         $this->file = $request->file(static::FILE_NAME);
     }
@@ -130,7 +130,8 @@ class WebUploader
      */
     protected function mergeChunks(UploadedFile $file)
     {
-        $tmpDir = $this->getTemporaryPath($this->_id);
+        // _id 来自请求内容，转成固定格式的目录名称，避免写到临时目录以外.
+        $tmpDir = $this->getTemporaryPath(md5(serialize($this->_id)));
         $newFilename = $this->generateChunkFileName($file);
 
         // 移动当前分块到临时目录.
